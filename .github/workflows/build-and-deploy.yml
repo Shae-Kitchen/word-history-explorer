@@ -1,0 +1,74 @@
+# Builds the full word-history dataset from the latest Wiktextract dump on
+# kaikki.org, builds the site, and publishes it to GitHub Pages.
+#
+# Run it from the Actions tab ("Run workflow"). It takes roughly 20 to 40
+# minutes, almost all of it downloading and reading the ~2.9 GB dump.
+#
+# GitHub Pages on a private repository needs a paid GitHub plan. On a free
+# plan, either make the repository public or download the "site" artifact
+# from the run and upload it to Cloudflare Pages or Netlify.
+
+name: Build data and deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Download and process the Wiktextract dump
+        run: |
+          curl -fL --retry 5 --retry-delay 10 \
+            https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz \
+            | gzip -dc \
+            | python3 pipeline/build_data.py - --out site/public/data
+
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Keep a copy of the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/dist
+          retention-days: 14
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
