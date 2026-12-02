@@ -300,7 +300,6 @@ def parse_etymology(templates: list[dict], text: str, lang_names: dict) -> dict:
 # Main build
 # ---------------------------------------------------------------------------
 
-EN_LINE = re.compile(r'"lang_code":\s*"en"')
 
 
 def open_input(path: str):
@@ -356,7 +355,10 @@ def build(args):
             n_lines += 1
             if n_lines % 500000 == 0:
                 print(f"  …{n_lines:,} lines, {len(words):,} words kept ({time.time()-t0:.0f}s)", file=sys.stderr)
-            if not EN_LINE.search(line[:20000]) and '"lang_code":"en"' not in line:
+            # Cheap pre-filter before parsing JSON. Check the whole line: big
+            # entries (common words with long translation lists) can put
+            # "lang_code" far from the start.
+            if '"lang_code": "en"' not in line and '"lang_code":"en"' not in line:
                 continue
             try:
                 e = json.loads(line)
