@@ -1,0 +1,14 @@
+{
+  "name": "word-history-explorer-root",
+  "private": true,
+  "description": "Root entry point so hosting tools can build the site, which lives in site/.",
+  "scripts": {
+    "postinstall": "npm --prefix site ci",
+    "dev": "npm --prefix site run dev",
+    "build": "npm --prefix site run build",
+    "preview": "npm --prefix site run preview"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

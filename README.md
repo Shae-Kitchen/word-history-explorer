@@ -74,8 +74,19 @@ it's included), `--max-cousins`, `--max-shard-words`.
 
 ## Hosting
 
-`site/dist/` is a plain static folder; any static host works. The workflow
-deploys to GitHub Pages (free for public repositories). Cloudflare Pages and
+`site/dist/` is a plain static folder; any static host works.
+
+**GitHub Pages:** in the repo's Settings → Pages, set *Source* to
+**GitHub Actions** (not "Deploy from a branch"), then run the
+"Build data and deploy" workflow. It builds the full dataset and publishes it.
+
+**Other hosts (Cloudflare Pages, Netlify, Vercel):** point them at the repo
+root, build command `npm run build`, output folder `site/dist`. A host that
+builds straight from the repo doesn't download the full Wiktionary dump, so it
+falls back to the 34-word sample in `site/sample-data/`. For the full dataset,
+upload the `site` artifact from a workflow run instead.
+
+The workflow deploys to GitHub Pages (free for public repositories). Cloudflare Pages and
 Netlify are free alternatives that also work with private repositories.
 
 ## Licenses

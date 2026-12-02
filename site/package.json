@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "data:sample": "python3 ../pipeline/build_data.py ../pipeline/sample/sample.jsonl --out public/data"
+    "data:sample": "python3 ../pipeline/build_data.py ../pipeline/sample/sample.jsonl --out public/data",
+    "predev": "node scripts/ensure-data.mjs",
+    "prebuild": "node scripts/ensure-data.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.2",
